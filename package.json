@@ -1,0 +1,24 @@
+{
+  "name": "nightguard-ai",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "tsc -b && npm run build -w @nightguard/dashboard",
+    "test": "tsc -b && node --test packages/storage/dist/*.test.js apps/worker/dist/*.test.js",
+    "check": "npm run build && npm test",
+    "demo": "tsc -b && node apps/worker/dist/demo.js",
+    "api": "node apps/api/dist/index.js",
+    "dashboard": "npm run dev -w @nightguard/dashboard"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "@types/node": "^22.18.0"
+  }
+}
