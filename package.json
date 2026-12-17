@@ -14,6 +14,7 @@
     "test": "tsc -b && node --test packages/storage/dist/*.test.js apps/worker/dist/*.test.js",
     "check": "npm run build && npm test",
     "demo": "tsc -b && node apps/worker/dist/demo.js",
+    "scout": "tsc -b && node apps/worker/dist/scout-cli.js",
     "api": "node apps/api/dist/index.js",
     "dashboard": "npm run dev -w @nightguard/dashboard"
   },
