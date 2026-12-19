@@ -2,11 +2,14 @@ import { AnalysisResponse, IssuePage, MeasureResponse } from '@nightguard/contra
 import { scout } from './handoff.js';
 
 const project = 'Nitinvaka_nightguard-ai';
-const branch = 'main';
 const metricKeys = ['alert_status', 'ncloc', 'bugs', 'code_smells', 'vulnerabilities',
   'security_hotspots', 'coverage', 'duplicated_lines_density'];
 
 export async function inspectMain(baseline: string, request: typeof fetch = fetch) {
+  return inspectBranch('main',baseline,request);
+}
+
+export async function inspectBranch(branch: string, baseline: string, request: typeof fetch = fetch) {
   async function read(endpoint: string, params: Record<string,string>) {
     const url = new URL(endpoint, 'https://sonarcloud.io/api/');
     url.search = new URLSearchParams({branch, ...params}).toString();
@@ -19,7 +22,7 @@ export async function inspectMain(baseline: string, request: typeof fetch = fetc
     const raw = await read('project_analyses/search', {project, ps:'1'});
     const analysis = AnalysisResponse.parse(raw).analyses[0]!;
     if (analysis.revision !== baseline) throw Error('Scan revision ' + analysis.revision +
-      ' does not match GitHub main ' + baseline + '. Wait for a matching analysis.');
+      ' does not match GitHub ' + branch + ' ' + baseline + '. Wait for a matching analysis.');
     return analysis;
   }
 
@@ -53,7 +56,8 @@ export async function inspectMain(baseline: string, request: typeof fetch = fetc
       }
       const file = issue.component === project ? '<project>' : issue.component.slice(prefix.length);
       // A rule match alone cannot prove the TypeScript expression is boolean.
-      const finding = scout({issueKey:issue.key, file, baseline, rule:issue.rule, booleanConfirmed:false});
+      const finding = scout({issueKey:issue.key, file, baseline, rule:issue.rule,
+        line:issue.line, booleanConfirmed:false});
       issues.push({finding, message:issue.message, severity:issue.severity, line:issue.line ?? null});
     }
     if (issues.length === total) break;

@@ -34,3 +34,4 @@ export function readSummary(path: string) {
       count(*) FILTER (WHERE decision='defer') AS deferred FROM tasks`).get());
   } finally { db.close(); }
 }
+export { openAttempts } from './attempts.js';

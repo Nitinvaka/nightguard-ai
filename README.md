@@ -25,12 +25,38 @@ Expect one approved finding and one deferred finding. Run the demo again to see 
 
 Run `npm run api` and `npm run dashboard` in separate terminals after building. Open the local address printed by Vite. Its development server proxies /api/demo to the loopback API on port 4317. Use the same NIGHTGUARD_HOME for the demo and API.
 
+## Live triage
+
+The worker invokes Git directly at `C:\Program Files\Git\cmd\git.exe` on Windows and `/usr/bin/git` elsewhere. For a different installation, set `NIGHTGUARD_GIT` to the absolute path of a trusted Git executable in an administrator-controlled directory. Relative paths are rejected.
+
+Run `npm run scout` from the repository root. Scout checks that GitHub main and the SonarQube analysis agree. For TypeScript S7773 the Strategist allows one reviewed change at line 4 of `examples/maintenance-target/src/order-import.ts`, replacing `parseInt(raw, 10)` with `Number.parseInt(raw, 10)`. The local commit must match the analysis, the importer must be clean, and its Git blob must match the reviewed version. Changes anywhere in this file require a fresh review. Missing Git evidence or a missing line defers the finding.
+
+Approval only permits a patch attempt. Recheck the revision and file before editing. Scout leaves the source untouched.
+
+## Local remediation
+
+Run `npm run remediate` with Git and an authenticated Tirion CLI available. Set `TIRION_CLI` to the executable path if needed. Use the same `NIGHTGUARD_HOME` outside the checkout across runs (default sibling directory `.nightguard`). This directory holds the attempt database and candidate worktrees.
+
+The worker checks live approval, reserves one attempt in SQLite, and requests one replacement line with Tirion tools disabled. It accepts only the exact reviewed substitution. After rechecking GitHub and local evidence it commits the change in a new local worktree and checks the parent, changed path and full contents. The JSON result includes the candidate commit and diff. There is no push, merge or automatic retry.
+
+At most two attempts are available per repository, baseline and issue. A failed proposal allows a second invocation. An interrupted reservation blocks new dispatch until reviewed. A blocked write or completed candidate prevents repeat attempts for that task. Inspect the worktree before validation.
+
+## Guardian validation
+
+Run `npm run guardian -- <full-candidate-sha>` using the same home as remediation. Omit the argument only when SQLite has exactly one candidate. Guardian never calls Tirion or publishes code. It appends evidence to the validations table in remediation.sqlite and prints a JSON report.
+
+Guardian checks the recorded branch, single parent, importer blob, file mode and exact S7773 substitution. It builds temporary copies of the maintenance target from both commits using the installed TypeScript compiler and compares their named tests. This checks the target only. Use `npm run check` for the whole workspace. Temporary directories isolate files but do not sandbox arbitrary code. Use only trusted repository baselines.
+
+Local acceptance requires both builds and identical passing test lists. Final acceptance also requires SonarQube analysis for the candidate branch at the exact commit, an OK quality gate and zero unresolved issues. This strict threshold applies to the single-finding exercise. Exit codes are 0 for ACCEPT, 1 for REJECT or command failure, and 2 for UNVERIFIED. A missing scan can be checked again with the same command without consuming a remediation attempt.
+
+For a published candidate, run `npm run guardian -- <full-candidate-sha> <pr-number>`. Guardian checks the open GitHub PR against the recorded repository, branch, head and main baseline. It verifies the SonarQube PR revision and quality gate before and after reading unresolved PR issues. An ACCEPT verdict covers the proposed change. Check main separately after merging to confirm closure of the original issue.
+
 ## Workspace map
 
-- apps/worker runs the offline Omega workflow.
+- apps/worker runs live Scout and the offline Omega demo.
 - packages/contracts validates findings and summaries with Zod.
 - packages/storage deduplicates decisions by repository, baseline and issue key.
 - apps/api exposes health and read-only fixture counts.
 - apps/dashboard shows the fixture summary and distinguishes disconnected roles.
 
-The fixture supplies the boolean type flag. Live source verification, Engineer, Guardian and durable workflow recovery are pending. Node 22 may warn about experimental SQLite support. Omega may warn that replay repeats tool calls. Both demo tools are pure and the final SQLite insert is idempotent. This is not a crash recovery test.
+The fixture supplies the boolean type flag. Live boolean verification and automated recovery are pending. Node 22 may warn about experimental SQLite support. Omega may warn that replay repeats tool calls. Both demo tools are pure and the final SQLite insert is idempotent. This is not a crash recovery test.
