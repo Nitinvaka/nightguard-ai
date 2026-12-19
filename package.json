@@ -11,7 +11,9 @@
   },
   "scripts": {
     "build": "tsc -b && npm run build -w @nightguard/dashboard",
-    "test": "tsc -b && node --test packages/storage/dist/*.test.js apps/worker/dist/*.test.js",
+    "test": "tsc -b && node --test packages/storage/dist/*.test.js apps/worker/dist/*.test.js examples/maintenance-target/dist/tests/*.test.js",
+    "target": "tsc -b examples/maintenance-target && node examples/maintenance-target/dist/demo.js",
+    "test:target": "tsc -b examples/maintenance-target && node --test examples/maintenance-target/dist/tests/*.test.js",
     "check": "npm run build && npm test",
     "demo": "tsc -b && node apps/worker/dist/demo.js",
     "scout": "tsc -b && node apps/worker/dist/scout-cli.js",
