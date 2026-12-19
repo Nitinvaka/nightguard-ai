@@ -26,13 +26,22 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { createCandidate } from './remediation.js';
+import { gitExecutable } from './git-executable.js';
+
+test('Git requires an absolute executable path and ignores PATH lookup names', () => {
+  for (const name of ['', 'git', 'git.exe', './git', '../bin/git']) {
+    assert.throws(() => gitExecutable(name), /absolute path/);
+  }
+  const absolute = join(tmpdir(),'Git Tools','git.exe');
+  assert.equal(gitExecutable(absolute),absolute);
+});
 
 test('fixture candidate changes only the importer and leaves the original checkout intact', () => {
   const dir = mkdtempSync(join(tmpdir(),'nightguard-git-'));
   const root = join(dir,'repo');
   const work = join(dir,'candidate');
   mkdirSync(root);
-  const git = (...args: string[]) => execFileSync('git',args,{ cwd:root,encoding:'utf8' }).trim();
+  const git = (...args: string[]) => execFileSync(gitExecutable(),args,{ cwd:root,encoding:'utf8' }).trim();
   try {
     git('init','-b','main');
     git('config','user.name','NightGuard Test');

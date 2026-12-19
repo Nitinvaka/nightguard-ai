@@ -1,11 +1,12 @@
 import { execFileSync } from 'node:child_process';
 import type { Finding, ImportEvidence } from '@nightguard/contracts';
 import { importer } from './handoff.js';
+import { gitExecutable } from './git-executable.js';
 
 // Collect local evidence outside Omega so replaying triage has no side effects.
 export function readImportEvidence(finding: Finding): ImportEvidence | undefined {
   if (finding.rule !== 'typescript:S7773' || finding.file !== importer) return;
-  const git = (...args: string[]) => execFileSync('git', args, {
+  const git = (...args: string[]) => execFileSync(gitExecutable(), args, {
     cwd: new URL('../../../', import.meta.url), encoding: 'utf8',
     timeout: 5000, stdio: ['ignore', 'pipe', 'ignore']
   }).trim();

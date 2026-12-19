@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import type { Finding } from '@nightguard/contracts';
 import { importer, strategist } from './handoff.js';
 import { readImportEvidence } from './import-evidence.js';
+import { gitExecutable } from './git-executable.js';
 
 const before = 'const quantity = parseInt(raw, 10);';
 const after = 'const quantity = Number.parseInt(raw, 10);';
@@ -33,7 +34,7 @@ export function assertApproved(finding: Finding, decision: string) {
 }
 
 function git(cwd: string, ...args: string[]) {
-  return execFileSync('git', args, {cwd, encoding:'utf8', timeout:30000, windowsHide:true});
+  return execFileSync(gitExecutable(), args, {cwd, encoding:'utf8', timeout:30000, windowsHide:true});
 }
 
 export function createCandidate(root: string, work: string, branch: string, baseline: string, answer: string) {

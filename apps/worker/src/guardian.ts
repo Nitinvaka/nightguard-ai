@@ -4,13 +4,14 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { importer, reviewedBlob } from './handoff.js';
+import { gitExecutable } from './git-executable.js';
 
 const root = fileURLToPath(new URL('../../../',import.meta.url));
 const target = 'examples/maintenance-target';
 const tests = ['order-import','shipping'];
 const sha = /^[0-9a-f]{40}$/;
 function git(...args:string[]) {
-  return execFileSync('git',['--no-replace-objects',...args],{
+  return execFileSync(gitExecutable(),['--no-replace-objects',...args],{
     cwd:root,encoding:'utf8',timeout:15000,windowsHide:true
   });
 }
@@ -47,7 +48,8 @@ export function inspectPatch(baseline:string,candidate:string,branch:string) {
 }
 
 export function parseTests(tap:string, status:number|null) {
-  const names = Array.from(tap.matchAll(/^ok \d+ - (.+)$/gm), m => m[1]!).sort();
+  const names = Array.from(tap.matchAll(/^ok \d+ - (.+)$/gm), m => m[1]!)
+    .sort((left, right) => left.localeCompare(right, 'en'));
   const count = Number(/^# tests (\d+)$/m.exec(tap)?.[1]);
   const passed = status === 0 && count > 0 && names.length === count &&
     ['fail','cancelled','skipped','todo'].every(k => tap.includes('# '+k+' 0\n'));

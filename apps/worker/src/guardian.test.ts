@@ -23,6 +23,12 @@ test('rejects additional edits even inside the authorized file', () => {
   for (const value of [source,fixed+'other();',fixed.replace('10','8')]) assert.ok(checkContents(source,value));
 });
 const tap = 'ok 1 - order\n# tests 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n';
+test('Guardian compares test names in English alphabetical order regardless of run order', () => {
+  const summary = tap.slice(tap.indexOf('# tests')).replace('tests 1','tests 2');
+  for (const output of ['ok 1 - Zebra\nok 2 - apple\n','ok 1 - apple\nok 2 - Zebra\n']) {
+    assert.deepEqual(parseTests(output+summary,0).names,['apple','Zebra']);
+  }
+});
 test('missing, skipped, failed or incomplete tests cannot pass', () => {
   assert.ok(parseTests(tap,0).passed);
   for (const value of ['',tap.replace('skipped 0','skipped 1'),tap.replace('tests 1','tests 2')])

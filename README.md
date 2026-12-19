@@ -27,6 +27,8 @@ Run `npm run api` and `npm run dashboard` in separate terminals after building. 
 
 ## Live triage
 
+The worker invokes Git directly at `C:\Program Files\Git\cmd\git.exe` on Windows and `/usr/bin/git` elsewhere. For a different installation, set `NIGHTGUARD_GIT` to the absolute path of a trusted Git executable in an administrator-controlled directory. Relative paths are rejected.
+
 Run `npm run scout` from the repository root. Scout checks that GitHub main and the SonarQube analysis agree. For TypeScript S7773 the Strategist allows one reviewed change at line 4 of `examples/maintenance-target/src/order-import.ts`, replacing `parseInt(raw, 10)` with `Number.parseInt(raw, 10)`. The local commit must match the analysis, the importer must be clean, and its Git blob must match the reviewed version. Changes anywhere in this file require a fresh review. Missing Git evidence or a missing line defers the finding.
 
 Approval only permits a patch attempt. Recheck the revision and file before editing. Scout leaves the source untouched.
