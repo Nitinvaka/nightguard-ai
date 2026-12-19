@@ -18,7 +18,9 @@
     "demo": "tsc -b && node apps/worker/dist/demo.js",
     "scout": "tsc -b && node apps/worker/dist/scout-cli.js",
     "api": "node apps/api/dist/index.js",
-    "dashboard": "npm run dev -w @nightguard/dashboard"
+    "dashboard": "npm run dev -w @nightguard/dashboard",
+    "remediate": "tsc -b && node apps/worker/dist/remediate-cli.js",
+    "guardian": "tsc -b && node apps/worker/dist/guardian-cli.js"
   },
   "devDependencies": {
     "typescript": "~5.9.3",

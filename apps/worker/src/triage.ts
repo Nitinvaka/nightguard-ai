@@ -1,6 +1,6 @@
 import { createOmega, defineWorkflow, toolStep } from '@future-agi/omega-core/framework';
-import type { Finding } from '@nightguard/contracts';
-import { scout, strategist } from './handoff.js';
+import { TriageInput, type Finding, type ImportEvidence } from '@nightguard/contracts';
+import { strategist } from './handoff.js';
 
 // Keep both steps pure. Persist only after the workflow completes.
 const triage = defineWorkflow({
@@ -10,20 +10,23 @@ const triage = defineWorkflow({
       name: 'validate_finding',
       description: 'Validate the supplied finding',
       inputSchema: { type: 'object' },
-      execute: async input => scout(input.finding)
+      execute: async input => TriageInput.parse(input.payload)
     }),
     toolStep('strategist', {
       name: 'evaluate_scope',
       description: 'Apply the maintenance policy to the Scout result',
       inputSchema: { type: 'object' },
-      execute: async input => ({ decision: strategist(scout(input.content)) })
+      execute: async input => {
+        const { finding, evidence } = TriageInput.parse(input.content);
+        return { decision: strategist(finding, evidence ?? undefined) };
+      }
     })
   ]
 });
 
 const app = createOmega();
-export async function triageFinding(finding: Finding) {
-  const result = await app.runWorkflow(triage, { finding });
+export async function triageFinding(finding: Finding, evidence?: ImportEvidence) {
+  const result = await app.runWorkflow(triage, { payload: { finding, evidence: evidence ?? null } });
   const output = result.output;
   if (result.status !== 'succeeded' || !output || typeof output !== 'object' ||
       !('decision' in output) || (output.decision !== 'approve' && output.decision !== 'defer')) {
