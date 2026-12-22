@@ -10,9 +10,9 @@ const root = fileURLToPath(new URL('../../../',import.meta.url));
 const target = 'examples/maintenance-target';
 const tests = ['order-import','shipping'];
 const sha = /^[0-9a-f]{40}$/;
-function git(...args:string[]) {
+function gitAt(cwd:string,...args:string[]) {
   return execFileSync(gitExecutable(),['--no-replace-objects',...args],{
-    cwd:root,encoding:'utf8',timeout:15000,windowsHide:true
+    cwd,encoding:'utf8',timeout:15000,windowsHide:true
   });
 }
 
@@ -35,7 +35,8 @@ export function checkContents(before:string, after:string) {
   return null;
 }
 
-export function inspectPatch(baseline:string,candidate:string,branch:string) {
+export function inspectPatch(baseline:string,candidate:string,branch:string,repository=root) {
+  const git = gitAt.bind(null,repository);
   if (!sha.test(baseline) || !sha.test(candidate)) throw Error('Invalid recorded revision');
   const current = git('rev-parse','HEAD').trim();
   const tip = git('rev-parse','--verify','refs/heads/'+branch).trim();
@@ -43,7 +44,7 @@ export function inspectPatch(baseline:string,candidate:string,branch:string) {
   const raw = git('diff-tree','--no-commit-id','--no-renames','--no-abbrev','-r',baseline,candidate).replace(/\r?\n$/,'');
   const reason = current !== baseline || tip !== candidate ? 'Baseline or candidate branch moved' :
     checkScope(baseline,parents,raw) ??
-    checkContents(git('show',baseline+':'+importer),git('show',candidate+':'+importer));
+    checkContents(git('cat-file','blob',baseline+':'+importer),git('cat-file','blob',candidate+':'+importer));
   return {current,tip,parents,raw,reason};
 }
 
@@ -57,7 +58,9 @@ export function parseTests(tap:string, status:number|null) {
 }
 
 // Materialize only the tracked target files, never the developer's working tree.
-export function runChecks(commit:string) {
+export function runChecks(commit:string,repository=root) {
+  if (!sha.test(commit)) throw Error('Invalid check revision');
+  const git = gitAt.bind(null,repository);
   const dir = mkdtempSync(join(tmpdir(),'ng-guardian-'));
   try {
     const files = ['tsconfig.base.json',...['package.json','tsconfig.json','demo.ts',
@@ -65,10 +68,15 @@ export function runChecks(commit:string) {
     for (const file of files) {
       const path = join(dir,file);
       mkdirSync(dirname(path),{recursive:true});
-      writeFileSync(path,git('show',commit+':'+file));
+      writeFileSync(path,git('cat-file','blob',commit+':'+file));
+    }
+    // Keep nested Node test runners independent and omit provider credentials and NODE_OPTIONS.
+    const env:NodeJS.ProcessEnv = {};
+    for (const key of ['SystemRoot','TEMP','TMP','TMPDIR','LANG','TZ']) {
+      if (process.env[key]) env[key]=process.env[key];
     }
     const run = (args:string[]) => {
-      const result = spawnSync(process.execPath,args,{cwd:dir,timeout:60000,encoding:'utf8',windowsHide:true});
+      const result = spawnSync(process.execPath,args,{cwd:dir,env,timeout:60000,encoding:'utf8',windowsHide:true});
       if (result.error) throw result.error;
       return {status:result.status,text:(result.stdout+result.stderr).replaceAll('\r\n','\n')};
     };
