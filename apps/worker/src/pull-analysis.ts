@@ -4,7 +4,7 @@ const repo = 'Nitinvaka/nightguard-ai';
 const sonar = 'https://sonarcloud.io/api/';
 const project = 'Nitinvaka_nightguard-ai';
 
-export async function inspectPull(pr:string, branch:string, baseline:string, candidate:string,
+export async function readPullEvidence(pr:string, branch:string, baseline:string, candidate:string,
   request:typeof fetch = fetch) {
   if (!/^[1-9][0-9]*$/.test(pr)) throw Error('Invalid pull request number');
   async function read(url:string) {
@@ -30,6 +30,12 @@ export async function inspectPull(pr:string, branch:string, baseline:string, can
     throw Error('Incomplete PR issue list');
   const final = await snapshot();
   if (final.date !== analysis.date || final.gate !== analysis.gate) throw Error('PR scan changed during validation');
+  return {analysis,page};
+}
+
+export async function inspectPull(pr:string, branch:string, baseline:string, candidate:string,
+  request:typeof fetch = fetch) {
+  const {analysis,page}=await readPullEvidence(pr,branch,baseline,candidate,request);
   return {analysis,metrics:{alert_status:analysis.gate},
     issues:page.issues.map(issue=>({finding:{issueKey:issue.key}}))};
 }

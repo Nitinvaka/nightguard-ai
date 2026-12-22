@@ -38,7 +38,7 @@ function git(cwd: string, ...args: string[]) {
 }
 
 export function createCandidate(root: string, work: string, branch: string, baseline: string, answer: string) {
-  const source = git(root,'show',baseline + ':' + importer);
+  const source = git(root,'cat-file','blob',baseline + ':' + importer);
   const expected = checkedEdit(source, answer);
   git(root,'worktree','add','-b',branch,work,baseline);
   const file = join(work,importer);
@@ -48,12 +48,12 @@ export function createCandidate(root: string, work: string, branch: string, base
   git(work,'add','--',importer);
   git(work,'diff','--cached','--check');
   if (git(work,'diff','--cached','--name-only').trim() !== importer ||
-      git(work,'show',':'+importer) !== expected) throw Error('Invalid staged patch');
+      git(work,'cat-file','blob',':'+importer) !== expected) throw Error('Invalid staged patch');
   git(work,'commit','-m','Use Number.parseInt for decimal order quantities','--',importer);
   const commit = git(work,'rev-parse','HEAD').trim();
   if (git(work,'rev-parse','HEAD^').trim() !== baseline ||
       git(work,'diff','--name-only',baseline,commit).trim() !== importer ||
-      git(work,'show',commit+':'+importer) !== expected ||
+      git(work,'cat-file','blob',commit+':'+importer) !== expected ||
       git(work,'status','--porcelain').trim()) throw Error('Candidate verification failed');
   return {branch, commit, baseline, work, diff:git(work,'diff',baseline,commit,'--',importer)};
 }

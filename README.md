@@ -51,6 +51,190 @@ Local acceptance requires both builds and identical passing test lists. Final ac
 
 For a published candidate, run `npm run guardian -- <full-candidate-sha> <pr-number>`. Guardian checks the open GitHub PR against the recorded repository, branch, head and main baseline. It verifies the SonarQube PR revision and quality gate before and after reading unresolved PR issues. An ACCEPT verdict covers the proposed change. Check main separately after merging to confirm closure of the original issue.
 
+## Supervisor state machine
+
+Phase 6 starts with a pure TypeScript decision layer in `apps/worker/src/supervisor.ts`.
+Run `npm test` for the complete suite. After building, run
+`node --test apps/worker/dist/supervisor.test.js` for just the transition tests.
+
+1. Call `start` with a unique run ID, repository, absolute drain and deadline times in milliseconds, a model call limit and explicit publication permission. Supply previously claimed task keys from storage.
+2. Call `tick` with the current time before dispatch. Store the snapshot and its `assignment` ticket together. Repeated reads of the same ticket never authorize a second dispatch.
+3. Return independently verified, typed results through `receive`. Preserve the original ticket. The reducer ignores obsolete tickets and unexpected transitions. Record ignored deliveries separately.
+4. After a crash, call `recover` with the original snapshot and reconciled outcome. Unknown patch or publication effects pause for review. Use `resumeTask` during a later shift's RECOVER stage for parked read-only work. Use `nextTask` only after archiving a disposition or transferring a review to a watch list.
+
+The executor must validate external inputs, enforce the repository lock and durable uniqueness,
+and reconcile Git and GitHub evidence before reporting success. These operations and live Omega
+dispatch are separate integration work. The existing CLI commands still run independently.
+An observed human merge requires a matching main scan before the state becomes RESOLVED.
+
+## Supervisor checkpoints
+
+Use `openSupervisor(path)` from `@nightguard/worker` with a dedicated local file such as
+`<NIGHTGUARD_HOME>/supervisor.sqlite` outside the Git checkout. Use one canonical path for all
+workers. Keep the existing demo and remediation databases separate. The store refuses unrelated
+schemas. It uses Node's built-in SQLite, foreign keys, WAL and full synchronous writes.
+
+1. Call `begin(config, now)` once per shift. On restart use `load(run)` and `active(run)`.
+   A second active run for the same repository is rejected. Timestamps are UTC epoch milliseconds.
+2. Call `claim(run, now)`. Only the caller receiving a ticket may dispatch. The transition to
+   PATCH already reserved an attempt. A claim commits the sent marker before any agent work.
+3. Run the agent outside SQLite. Call `complete(run, ticket, result, now)` with validated,
+   redacted evidence. Each transaction saves the result, task, run, attempt, next pending ticket
+   and ordered event together. A duplicate or stale callback cannot consume the current ticket.
+4. After confirming the prior worker has stopped, use `reconcile(run, ticket, now, result)`
+   for independently verified outcomes. Without a result, interrupted reads receive a fresh ticket.
+   Ambiguous Git writes and PR creation pause for operator review. Never blindly replay a sent ticket.
+5. Use `advance(run, now)` for clocks or pass true as the third argument to stop. Call
+   `release(run, now)` after archiving a disposition or registering a review watch. For parked
+   work, call `resume(newRun, baseline, issue, now)` during RECOVER. Model budgets are per shift.
+   Attempts belong to the repository, baseline and issue across shifts.
+
+Read `events(run)`, `evidence(ticket.id)` and `attempts(baseline, issue, repository)` for audit.
+Always call `close()` on normal exit. Keep credentials, raw prompts and source out of results.
+The database serializes claims. The host still needs to establish worker liveness before recovery,
+verify external Git and PR evidence, and handle manual intervention for PAUSED runs.
+Run the isolated restart drills after building with `node --test apps/worker/dist/checkpoints.test.js`.
+
+## Read-only live inspection
+
+Run `npm run --silent supervisor:inspect` from the repository root. This performs one live
+inspection of Nitinvaka/nightguard-ai on main. It requires network access to the public
+GitHub and SonarQube Cloud APIs. SQLite writes stay in `supervisor.sqlite` under
+`NIGHTGUARD_HOME` or the sibling `.nightguard` directory.
+
+Scout checks GitHub before and after the scan, verifies the Sonar revision and saves the
+analysis ID, gate and finding metadata. When findings exist, Strategist reads the saved
+snapshot and evaluates each finding in sequence using local evidence. Approval only records
+eligibility. The inspection has zero model budget and cannot dispatch Tirion or publish.
+No findings skips SELECT. An IDLE outcome ends this single pass and releases the run slot.
+API errors and stale revisions produce a nonzero exit code. The reported gate is independent
+of whether the inspection completed.
+
+## Local-only maintenance
+
+Set `TIRION_CLI` to a trusted absolute executable path and configure Tirion's provider.
+Use a writable `NIGHTGUARD_HOME` outside the repository. Run `npm run supervisor:local`
+for one live scan. A clean scan ends IDLE without starting Tirion. Only the reviewed S7773
+importer finding at the pinned baseline is eligible. Local-only refers to Git changes.
+The normal scan reads GitHub and SonarQube, and Tirion uses its configured model provider.
+There is no publisher, remote branch creation, PR, merge or cloud validation in this mode.
+
+To exercise the adapters after the fix has landed, run
+`npm run supervisor:local -- replay` with the original commit 3fa9a0c available locally.
+Each explicit replay is a new exercise. It creates an isolated Git repository with no
+remote, imports the historical commit and its ancestors, and supplies the historical Scout
+finding instead of reading current main. This command uses real Tirion and can make up
+to two proposal calls. The automated tests substitute a deterministic response.
+
+Guardian tests the baseline before any proposal, then verifies the parent, file scope,
+exact substitution, build and test list on the candidate. The output records the local
+verdict separately from the overall UNVERIFIED state while publication is disabled.
+Find the candidate under the reported evidence directory, in the subdirectory named by
+the final component of the candidate branch. Keep the corresponding SQLite file for review.
+An uncertain write pauses the run for manual reconciliation. Do not rerun as a recovery
+mechanism. Exit code 0 covers IDLE or local acceptance, 2 indicates another disposition,
+and 1 indicates an execution error.
+
+## Offline Omega simulation
+
+Run `npm run simulate` for one successful cycle, `npm run simulate -- crash-patch` for a
+restart drill, or `npm run --silent simulate -- all` for the JSON report. The CLI uses a
+fresh temporary workspace for every scenario and removes it after printing the results.
+It never calls a model, executes Git, contacts SonarQube or publishes a PR. All identifiers,
+including the observed human merge, are fixtures. The clock advances without sleeping.
+
+| Scenario | Expected outcome |
+|---|---|
+| success | RESOLVED after the simulated human merge and matching main scan |
+| clean | IDLE with no patch attempt |
+| retry | RESOLVED on attempt two |
+| exhausted | REJECTED after two candidate regressions |
+| scope | REJECTED before publication |
+| delayed | RESOLVED after one virtual minute and another cloud check |
+| unverified | UNVERIFIED because the original issue lacks proof |
+| crash-patch, crash-publish | RESOLVED using a saved mock receipt, with one patch and one PR |
+| unknown | PAUSED because the interrupted write has no verifiable outcome |
+
+### GitHub Publisher simulation
+
+Run `npm run simulate -- crash-publish` to interrupt the worker after draft creation.
+The restarted worker reads the simulated branch and PR from disk. Look for one
+`PUBLISH` dispatch and a `PUBLISH` entry in `recovered`.
+
+The Publisher checks the claimed ticket, Tirion's branch and commit, and Guardian's
+local verdict. It can create a fresh branch and a draft targeting main. It checks
+main and the branch again after each write and accepts only one matching open draft.
+Recovery performs reads only. A branch without a confirmed PR pauses for human review.
+Guardian checks the draft before and after reading simulated analysis results.
+
+Only the offline simulator supplies a GitHub transport. Local runs keep publication
+disabled. There is no force push, automatic merge or live GitHub write in this adapter.
+
+### Read-only GitHub publication preflight
+
+Run `npm run publisher:preflight` to check the live repository and main revision.
+Use `npm run --silent publisher:preflight -- path/to/report.json` to inspect a
+local Supervisor JSON report as well. The command reads the candidate ref and
+PR history across all states, including merged PRs. It never creates a branch or PR.
+
+Public reads work anonymously. An optional `GITHUB_TOKEN` in the process environment
+lets GitHub report repository permissions. Those permissions alone cannot prove a
+token can write. Missing push evidence, replay data, a changed baseline or conflicting
+PR evidence block a candidate. Exit code 2 means blocked and 1 means inspection failed.
+Without a patch the status is `NO_CANDIDATE`. Even `REVIEW_REQUIRED` is advisory.
+The supplied JSON is not an authorization record. Preflight has no write operations.
+
+### Manually approved draft publication
+
+`npm run publisher:auth` checks the GitHub account, repository permission and main
+revision. It uses a process-scoped `GITHUB_TOKEN` if present, otherwise Git Credential
+Manager for Nitinvaka on github.com. Never paste a token into the command line or
+commit it. An account permission check cannot guarantee that a token can write.
+
+The local Supervisor and simulator never invoke the live draft command. To review a
+finished live run in the default sibling `.nightguard` directory, use
+`npm run publisher:draft -- <run-uuid> <full-candidate-sha>` in an interactive terminal.
+Review the branch and commit before typing the requested confirmation. This authorizes
+a public branch and draft PR against main. No merge operation is available.
+
+The command reads the SQLite checkpoint, rejects historical runs, checks the local
+diff and verifies the remote refs and PR history. The empty expected value in Git's
+`--force-with-lease=<ref>:` requires the branch to be absent. A per-run claim in
+`.nightguard` prevents replay of an interrupted write. A repeat invocation can
+recognize a matching draft. If only a branch exists, inspect it manually and retain
+the claim. The draft result is recorded separately from the finished local run.
+Cloud analysis and review remain separate steps.
+
+Each Omega workflow plans a single assignment from a checkpoint. The engine compares the plan
+with the persisted ticket before claiming it. Only the claim winner may invoke the adapter.
+The executor records the result before requesting another plan. When the engine yields for a
+wait, the host controls the next clock tick. In this one-task demo, the host finishes the shift
+after a disposition or an idle scan. An ambiguous write leaves the shift paused.
+
+The CLI reopens the store after a simulated interruption. The integration tests also start a
+separate Node process that exits before saving the adapter result. Run
+`node --test apps/worker/dist/engine.test.js` after building to repeat these drills.
+Omega may warn that replay repeats tools. Its planning step is pure. The simulation stores
+external receipts separately from the SQLite checkpoint. Live adapters still need independent
+evidence verification and worker liveness checks.
+
+## Phase 6 rehearsal evidence
+
+[PR #3](https://github.com/Nitinvaka/nightguard-ai/pull/3) exercised the quantity
+import rule on a dedicated branch. SonarQube Cloud flagged S7773 at `2393543`.
+Tirion proposed the one-line change and Guardian verified both revisions locally.
+After human approval, the rehearsal branch advanced to `ea28415`. The PR analysis
+reported a passing gate, zero open findings and a FIXED resolution for the original
+issue. The resulting file tree matched main at `2e23a07`.
+
+The PR-specific adapters are pinned to that rehearsal. Use `npm run simulate` for
+repeatable exercises. The rehearsal does not authorize live main publication.
+The local shift ends before external publication. `recordRehearsal` imports verified
+observations into `rehearsal_audit`, updates the task and attempt in one transaction,
+and records unmerged closure separately. The original shift and tickets stay intact.
+RESOLVED in this rehearsal refers to the PR finding. Production main verification
+still requires an observed merge and a matching scan of main.
+
 ## Workspace map
 
 - apps/worker runs live Scout and the offline Omega demo.

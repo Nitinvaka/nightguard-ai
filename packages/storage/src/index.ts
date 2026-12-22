@@ -35,3 +35,4 @@ export function readSummary(path: string) {
   } finally { db.close(); }
 }
 export { openAttempts } from './attempts.js';
+export { supervisorDatabase } from './supervisor-db.js';
