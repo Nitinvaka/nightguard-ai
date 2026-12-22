@@ -1,0 +1,26 @@
+{
+  "baseline": "2393543864694c3c675f50f47528fbd0c798f01b",
+  "candidate": "ea284153c6d61252bf98d5491301238a73c8e5fe",
+  "file": "examples/maintenance-target/src/order-import.ts",
+  "line": 4,
+  "issue": "AaKbw2IqGl5p6JeANr07",
+  "rule": "typescript:S7773",
+  "before": [
+    "// Order exports carry integer fields as text, including zero-padded quantities.",
+    "export function parseQuantity(raw: string): number {",
+    "  if (!/^[0-9]{1,3}$/.test(raw)) throw new RangeError('Invalid quantity');",
+    "  const quantity = parseInt(raw, 10);",
+    "  if (quantity === 0) throw new RangeError('Quantity must be positive');",
+    "  return quantity;",
+    "}"
+  ],
+  "after": [
+    "// Order exports carry integer fields as text, including zero-padded quantities.",
+    "export function parseQuantity(raw: string): number {",
+    "  if (!/^[0-9]{1,3}$/.test(raw)) throw new RangeError('Invalid quantity');",
+    "  const quantity = Number.parseInt(raw, 10);",
+    "  if (quantity === 0) throw new RangeError('Quantity must be positive');",
+    "  return quantity;",
+    "}"
+  ]
+}

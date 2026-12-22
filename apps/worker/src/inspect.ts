@@ -29,7 +29,7 @@ export function inspectionAdapters(store:Store,run:string,sources:Sources={}):Ad
       const {analysis,metrics,issues} = await inspectMain(revision,request);
       if (await githubMain(request) !== revision) throw Error('GitHub main changed during inspection');
       return {type:'scan',revision,findings:issues.length,evidence:{
-        analysisId:analysis.key,date:analysis.date,gate:metrics.alert_status ?? null,
+        analysisId:analysis.key,date:analysis.date,gate:metrics.alert_status ?? null,metrics,
         issues:issues.map(i=>i.finding)
       }};
     },

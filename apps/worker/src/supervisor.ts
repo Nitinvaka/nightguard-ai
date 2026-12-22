@@ -41,7 +41,7 @@ export type Result =
       | 'invalidProposal' | 'closed' | 'mainMoved' | 'ambiguous' | 'authDenied'}
   | {type:'blocked'; reason:string}
   | {type:'scan'; revision:string; findings:number; evidence?:{
-      analysisId:string; date:string; gate:string|null; issues:Finding[]
+      analysisId:string; date:string; gate:string|null; issues:Finding[]; metrics?:Record<string,string|null>
     }}
   | {type:'evaluated'; revision:string; analysisId:string;
       decisions:{issue:string; decision:'approve'|'defer'}[]}

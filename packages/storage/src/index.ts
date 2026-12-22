@@ -36,3 +36,4 @@ export function readSummary(path: string) {
 }
 export { openAttempts } from './attempts.js';
 export { supervisorDatabase } from './supervisor-db.js';
+export {readDashboard,type DashboardConfig,type DashboardQuery} from './dashboard.js';

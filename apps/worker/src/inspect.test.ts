@@ -47,7 +47,9 @@ test('clean inspection persists a scan and skips triage',async t=>{
   assert.deepEqual(report.dispatches,['PREFLIGHT','RECOVER','SCAN']);
   const store=openSupervisor(path);
   try {
-    assert.equal(store.latestResult(report.run,'SCAN')?.type,'scan');
+    const scan=store.latestResult(report.run,'SCAN');
+    assert.ok(scan?.type==='scan');
+    assert.equal(scan.evidence?.metrics?.alert_status,'OK');
     assert.equal(store.latestResult(report.run,'SELECT'),undefined);
   } finally {store.close();}
 });

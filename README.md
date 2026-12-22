@@ -23,7 +23,11 @@ Use Node.js 22.24.0 and npm from the repository root.
 
 Expect one approved finding and one deferred finding. Run the demo again to see both marked already recorded. The default fixture database is in your home directory under .nightguard/demo.sqlite. Set NIGHTGUARD_HOME to an absolute directory outside the checkout to use another location.
 
-Run `npm run api` and `npm run dashboard` in separate terminals after building. Open the local address printed by Vite. Its development server proxies /api/demo to the loopback API on port 4317. Use the same NIGHTGUARD_HOME for the demo and API.
+## Read-only dashboard
+
+Run `npm run dashboard:live` to start the local API and React dashboard together. Open [NightGuard](http://127.0.0.1:5173/). Live monitoring reads Supervisor checkpoints. Run `npm run supervisor:inspect` to record an inspection if you have no local shift. The offline demo above uses a separate fixture database.
+
+See the [dashboard guide](docs/dashboard/README.md), [API configuration](docs/dashboard/API.md) and [guided rehearsal](docs/dashboard/DEMO.md). Replaying PR #3 requires a local audit database that is not distributed with the repository.
 
 ## Live triage
 

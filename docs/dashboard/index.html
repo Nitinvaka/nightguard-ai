@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NightGuard AI · Dashboard preview</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0d16;--panel:#111622;--line:#252b3b;--muted:#a1abc1;--bright:#f2f4ff;--violet:#b3a0ff;--mint:#60e5bb;--amber:#ffcd7c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--bright);font:14px/1.5 "Segoe UI",Arial,sans-serif}button,select,a{font:inherit;color:inherit}button,select{cursor:pointer;border:0;background:none;padding:0}button,a,select{transition:background .18s,color .18s,border-color .18s}button:hover,a:hover{color:white}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #b6a3ff;outline-offset:3px}button:disabled{cursor:default;opacity:.6}button,.flex,.brand,.top,.row,.metric,.head,.tag,nav a,.tiny{display:flex;align-items:center;gap:10px}svg{display:block;flex:none}h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:-1px;line-height:1.2}h2{font-size:17px;letter-spacing:-.35px}h3{font-size:15px}small,.muted,p{color:var(--muted)}small{font-size:12px}a{text-decoration:none}aside{position:fixed;inset:0 auto 0 0;width:218px;background:#0e121d;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:0 16px;z-index:4}
+.brand{height:72px;font-size:19px;letter-spacing:-.55px;font-weight:700;padding-left:7px;gap:9px}.brand b{color:var(--violet)}.over{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;font-weight:650;color:#8d98b1}nav{margin-top:32px}aside{overflow:auto}nav a{font-size:13.5px}.running .dot{animation:twinkle 1.5s ease-in-out infinite alternate}nav .over{margin:0 12px 14px}nav a{padding:12px 13px;gap:13px;border-radius:9px;color:#adb6cc;margin-bottom:5px;font-weight:500}nav a:hover,.row:hover,.ghost:hover,.mini:hover{background:#1a2030}nav a[aria-current]{background:#282342;color:#c4b3ff}aside footer{margin-top:auto;border-top:1px solid var(--line);padding:19px 6px 24px;font-size:13px}.avatar,.symbol{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none}.avatar{background:#2e2947;color:#d5caff;border-radius:50%;font-weight:700;font-size:12px}.symbol{color:var(--c);background:color-mix(in srgb,var(--c) 11%,transparent)}.push{margin-left:auto}.top{height:72px;border-bottom:1px solid var(--line);padding:0 4%;gap:14px;font-size:13px}.top strong{font-size:14px}.top .tiny{border-left:1px solid #313747;padding-left:15px}main{margin-left:218px}.page{max-width:1400px;padding:30px 4% 48px;margin:auto}.head{justify-content:space-between;gap:16px;margin-bottom:22px}.head p{margin-top:6px}.tag{border-radius:99px;background:#1c2231;font-size:12px;padding:5px 11px;gap:6px;color:#bbc5dc;white-space:nowrap;width:fit-content;font-weight:500}.good{background:#102f30;color:var(--mint)}.warn{background:#372a1e;color:var(--amber)}.preview{color:var(--violet);background:#231f39}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor}.ghost,select,.primary{background:#151b29;border:1px solid #30374a;border-radius:9px;padding:9px 14px;font-size:13px;font-weight:550}.primary{background:#a992ff;color:#100d20;border-color:#baa7ff;justify-content:center}.primary:hover{background:#c8baff;color:#100d20}select{max-width:100%;background:#161b2a}.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;border:1px solid #393456;background:#181731;min-height:236px;padding:30px 32px}.scene{position:absolute;inset:0;height:100%;width:100%;z-index:-2}.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#15172f 2%,#171832ef 28%,#18173588 49%,transparent 73%)}.hero h2{font-size:clamp(27px,2.6vw,40px);letter-spacing:-1.25px;margin:12px 0 2px;line-height:1.25}.hero p{color:#c4c9df;max-width:52%}.hero .primary{margin-top:24px}.star{animation:twinkle 4s ease-in-out infinite alternate}@keyframes twinkle{to{opacity:.2}}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:18px 0}.metric,.card{background:var(--panel);border:1px solid var(--line);border-radius:14px}.metric{padding:18px;gap:14px;text-align:left}.metric:hover{border-color:#665991;background:#151a2a}.metric .symbol{width:41px;height:41px}.metric b{font-size:25px;display:block;line-height:1.25;letter-spacing:-.7px}.metric small{font-size:13px}.grid{display:grid;grid-template-columns:1.42fr 1fr;gap:18px}.card{overflow:hidden;min-width:0}.card>header{padding:19px 22px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line)}.link{font-size:13px;color:var(--violet);gap:6px;font-weight:600}.row{padding:15px 22px;width:100%;text-align:left;gap:13px;border-bottom:1px solid #202636;min-height:70px}.row:last-child{border:0}.row strong{font-weight:550;display:block}.row small{display:block;margin-top:3px}.row time{font:12px Consolas,monospace;color:#9da8c0;white-space:nowrap}.row .push{flex-shrink:0}.agent{padding-block:11px;min-height:63px}.agent small{margin-top:0}.agent .symbol{width:33px;height:33px}.agent .tag{background:none;padding:0;font-size:12px}.note{font-size:12px;margin-top:18px;color:#96a0b8}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}.body{padding:24px}.body p{margin:9px 0 15px}.body h2{margin:8px 0}.body .tag{margin-bottom:16px}.stack{display:grid;gap:16px}.tiny{font-size:12px;color:var(--muted)}.mini{border-radius:6px;padding:7px;color:#aab4ce}.mobile{display:none}dialog{width:min(490px,95vw);border:1px solid #39415a;border-radius:18px;padding:0;background:#141928;color:white;box-shadow:0 18px 100px #0008}dialog::backdrop{background:#040615bd;backdrop-filter:blur(4px)}dialog header{display:flex;justify-content:space-between;align-items:center;padding:16px 23px;border-bottom:1px solid var(--line)}dialog h2{font-size:19px}pre,code{font:13px/1.8 Consolas,monospace;overflow-wrap:anywhere}pre{background:#090d17;border-radius:10px;padding:13px;white-space:pre-wrap}.plus{color:var(--mint)}.minus{color:#ff9caa}.detail{display:flex;justify-content:space-between;gap:13px;padding:11px 0;border-bottom:1px solid var(--line)}.detail span{color:var(--muted)}.detail b{font-weight:500;text-align:right;overflow-wrap:anywhere}.head select{min-height:40px}.hero .tag{border:1px solid #60e5bb30}.hero .warn{border-color:#ffcd7c44}.empty{padding:48px 24px;text-align:center}.empty .symbol{margin:0 auto 16px}.empty p{margin:8px auto 0;max-width:410px}.top .preview{margin-left:auto}.reviewCount{margin-left:auto;background:#3b314f;padding:0 7px;border-radius:6px}.scrim{display:none}
+@media(max-width:1080px){.grid{grid-template-columns:1.25fr 1fr}.metric{gap:9px;padding:14px}.metric .symbol{width:32px;height:34px}.row{padding-inline:15px}.page{padding-inline:3%}.metrics{gap:10px}.metric small{font-size:12px}}
+@media(max-width:950px){aside{display:none}main{margin:0}.mobile{display:flex}body.menu aside{display:flex}body.menu .scrim{display:block;position:fixed;inset:0;background:#0009;z-index:3}.top{height:62px;padding:0 3%}}
+@media(max-width:730px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.hero{padding:24px;min-height:220px}.page{padding:22px 16px}.hero p{max-width:72%}.head{align-items:flex-start;flex-wrap:wrap}.top .tiny,.owner{display:none}.top{gap:7px}.hero:before{background:linear-gradient(90deg,#17182fed,#171832a8 55%,transparent)}.head h1{font-size:25px}.scene{width:150%;left:-45%}.row{gap:10px}.metric b{font-size:22px}.metric{padding:12px}.row small{font-size:11.5px}.top .preview{font-size:11px}.card>header{padding:16px}.row time{font-size:11px}.hero h2{max-width:85%}.body{padding:18px}.head select{font-size:12px;padding:8px}.metric small{line-height:1.3;display:block}.top strong{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<body>
+<button class="scrim" data-action="menu" aria-label="Close menu"></button>
+<aside id="rail">
+<div class="brand"><svg width="35" height="38" viewBox="0 0 40 42"><path fill="#ae96ff" d="M3 5L13 10Q20 7 27 10L37 5V20Q37 30 20 39Q3 30 3 20Z"/><path fill="#171329" d="M7 14Q16 13 20 20Q24 13 33 14Q33 27 20 28Q7 27 7 14"/><path fill="#ebe5ff" d="M10 17L17 20Q11 24 10 17M30 17L23 20Q29 24 30 17"/><path fill="#241f41" d="M17 29H23L20 33Z"/></svg><span>NightGuard <b>AI</b></span></div>
+<nav aria-label="Workspace"></nav>
+<footer><div class="flex"><span class="avatar">NV</span><div><strong>Nitinvaka</strong><br><small>Repository owner</small></div></div></footer>
+</aside>
+<main><div class="top" id="bar"></div><div class="page" id="page"></div></main>
+<dialog id="modal" aria-labelledby="title"></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const paths={
+overview:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+pulse:'M2 12h5l3-9 4 18 3-9h5',shield:'M12 2l9 4v6q0 6-9 10-9-4-9-10V6z M8 12l3 3 5-6',
+branch:'M6 8v8 M6 16q0-5 6-5t6-4 M6 3a2.5 2.5 0 1 1-.1 0 M6 16a2.5 2.5 0 1 1-.1 0 M18 3a2.5 2.5 0 1 1-.1 0',
+file:'M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6 M9 16h6',arrow:'M4 12h16 M14 6l6 6-6 6',close:'M5 5l14 14 M19 5L5 19',
+issue:'M12 2a10 10 0 1 1-.1 0 M12 7v6 M12 17h.01',check:'M4 12l5 5L20 6',menu:'M3 6h18 M3 12h18 M3 18h18',
+search:'M10 3a7 7 0 1 1-.01 0 M15 15l6 6',code:'M7 6l-6 6 6 6 M17 6l6 6-6 6 M14 3l-4 18',
+repo:'M5 19V5q0-2 2-2h12v14H7a2 2 0 0 0 0 4h12 M17 17v4 M9 7h6',
+plan:'M4 5h5v5H4z M15 14h5v5h-5z M9 7h5q4 0 4 4v3 M3 15l3 3 5-6',
+send:'M3 10L21 3l-7 18-3-8z M11 13L21 3',clock:'M12 2a10 10 0 1 1-.01 0 M12 6v6l4 2',
+moon:'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z',review:'M4 4h16v13H9l-5 4z M8 10l3 3 5-6',chev:'M9 5l7 7-7 7',down:'M12 3v12 M7 10l5 5 5-5 M4 16v5h16v-5'
+};
+const icon=(k,n=18)=>'<svg aria-hidden="true" width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>';
+const symbol=(k,c)=>'<span class="symbol" style="--c:'+c+'">'+icon(k,20)+'</span>';
+const pill=(label,type='good')=>'<span class="tag '+type+'"><i class="dot"></i>'+label+'</span>';
+const btn=(label,action,cls='ghost',ic='')=>'<button class="'+cls+'" data-action="'+action+'">'+label+(ic?icon(ic,16):'')+'</button>';
+
+function scene(){
+let seed=48;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+let s='<svg class="scene" aria-hidden="true" viewBox="0 0 1100 250" preserveAspectRatio="xMaxYMid slice"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#14183c"/><stop offset=".52" stop-color="#554795"/><stop offset=".82" stop-color="#ab77bb"/><stop offset="1" stop-color="#f3a691"/></linearGradient><radialGradient id="glow"><stop stop-color="#ffe6fb" stop-opacity=".6"/><stop offset="1" stop-color="#baaaff" stop-opacity="0"/></radialGradient><linearGradient id="beam"><stop stop-color="#ffebbb" stop-opacity="0"/><stop offset="1" stop-color="#ffedc3" stop-opacity=".55"/></linearGradient><path id="fir" d="M0 0l-5 15 3-1-7 13 5-2-9 16 11-3v8h4v-8l11 3-9-16 5 2-7-13 3 1Z"/></defs><path fill="url(#sky)" d="M0 0H1100V250H0z"/>';
+for(let i=0;i<136;i++)s+='<circle class="sky-star" cx="'+(390+rand()*710)+'" cy="'+rand()*142+'" r="'+(.35+rand()*.95)+'" fill="#eeeaff" opacity="'+(.38+rand()*.6)+'" style="animation-delay:-'+rand()*5+'s"/>';
+s+='<circle cx="801" cy="92" r="119" fill="url(#glow)"/><circle cx="801" cy="92" r="43" fill="#fff3e4"/><path d="M742 114h85l-43 3h-67M794 124h91l-36 3h-58" fill="#e4b6e8" opacity=".75"/><path fill="#5e539a" d="M280 212L525 123l47 21 64-40 55 35 43-16 60 25 65-32 37 17 74-27 130 41V250H280"/><path fill="#3c3877" d="M300 244l180-62 103-27 51 9 92-35 90 37 82-19 92-22 110 41v84z"/><path fill="#272858" d="M310 192L526 133l124 57 98 15 123-39 55-5 108-35 66 26v98H310z"/>';
+for(let i=0;i<115;i++){let x=510+rand()*600,y=213-51*Math.abs(Math.cos((x-500)/150));s+='<use href="#fir" transform="translate('+x+' '+(y-18)+') scale('+(rand()*.55+.18)+')" fill="#242650"/>'}
+s+='<path fill="#171a3b" d="M320 244L510 164l169 53 108-4 129-36 97-5 87-33v111H320z"/><path fill="url(#beam)" d="M942 99L698 58v59z"/><g transform="translate(952 98)" stroke="#11142d" stroke-width="4"><path d="M-15 12l-9 86m39-86 9 86M-15 19l33 33-38 36M15 19l-33 33 38 36M-30 14h60M-25 24h50" fill="none"/><path d="M-18 11V-7h36v18z" fill="#ffdfa3"/><path d="M-6-7v18M6-7v18M0-18v-16M-26-7L0-20 26-7z" fill="#12142b"/><path d="M-29 14V4h10m38 0h10v10" fill="none" stroke-width="2"/></g><circle cx="952" cy="63" r="2" fill="#ff9d99"/><path d="M200 250L520 184l175 55 117-15 149-49 86 2 53-26v99Z" fill="#10142b"/>';
+for(let i=0;i<77;i++){const x=510+rand()*610;if(x>902&&x<984)continue;const y=250-Math.abs(x-710)*.24;const h=rand()*(x>1010?2.6:1.35)+.48;s+='<use href="#fir" fill="#10142b" transform="translate('+x+' '+(y-37*h)+') scale('+h+')"/>'}
+return s+'</svg>'}
+const nav=[['overview','Overview'],['pulse','Live shift'],['issue','Findings'],['review','Reviews'],['file','Morning report'],['clock','Recovery']];
+const agents=[['search','Scout','Reads SonarQube findings','#7abbff'],['plan','Strategist','Checks scope and eligibility','#b7a0ff'],['code','Tirion','Proposes a code change','#eea6cb'],['shield','Guardian','Validates tests and scans','#60e5bb'],['send','Publisher','Checks publication permissions','#f2bf78']];
+const historyRows=[
+ ['shield','Main passed the quality gate','Scout · d84eed7','09:35','main','#60e5bb'],
+ ['branch','Omega Supervisor merged','GitHub · PR #4','Merged','merge','#b3a0ff'],
+ ['check','S7773 confirmed fixed','Guardian · PR #3 · ea28415','08:58','fix','#60e5bb'],
+ ['issue','Quantity parser flagged','Scout · PR #3 · 2393543','08:49','issue','#ffcd7c']
+];
+let sample=false,decision='',filter='All';
+const count=()=>sample&&!decision?1:0;
+const route=()=>Math.max(0,nav.findIndex(([k])=>k===location.hash.slice(1)));
+const detail=(key,value)=>'<div class="detail"><span>'+key+'</span><b>'+value+'</b></div>';
+const link=(name,url)=>'<a class="link" target="_blank" rel="noopener noreferrer" href="'+url+'">'+name+' ↗</a>';
+const external=n=>link('View PR #'+n,'https://github.com/Nitinvaka/nightguard-ai/pull/'+n);
+const card=(title,inner,extra='')=>'<section class="card"><header><h2>'+title+'</h2>'+extra+'</header>'+inner+'</section>';
+const metrics=[['issue','Open findings','0','#b79aff'],['shield','Vulnerabilities','0','#60e5bb'],['code','Lines of code','3,639','#78b7ff'],['review','Pending reviews','0','#ffc787']];
+const diff='<pre><span class="minus">− const quantity = parseInt(raw, 10);</span>\n<span class="plus">+ const quantity = Number.parseInt(raw, 10);</span></pre>';
+const rows=(list)=>list.map(([k,title,sub,when,action,c])=>'<button class="row" data-action="'+action+'">'+symbol(k,c)+'<span><strong>'+title+'</strong><small>'+sub+'</small></span><time class="push">'+when+'</time>'+icon('chev',14)+'</button>').join('');
+function roster(){return agents.slice(0,4).map(([k,name,sub,c],i)=>'<button class="row agent" data-action="agent'+i+'">'+symbol(k,c)+'<span><strong>'+name+'</strong><small>'+sub+'</small></span><span class="push">'+icon('chev',15)+'</span></button>').join('')}
+const example=['review','Quantity parser fix','Simulation · No GitHub writes','Sample','review','#ffcd7c'];
+function overview(){
+ const pending=count()>0;
+ return '<section class="hero">'+scene()+pill(pending?'Review required':'Quality gate passed',pending?'warn':'good')+
+ '<h2>'+(pending?'One fix needs review':sample?'Review recorded':'All clear on main')+'</h2><p>'+(pending?'Check the proposed change before deciding whether to publish.':sample?'The sample finding remains open. No remote changes were made.':'Scout found no open issues across 3,639 lines of code.')+'</p>'+
+ btn(pending?'Review change':'View scan report',pending?'review':'main','primary','arrow')+'</section>'+
+ '<div class="metrics">'+metrics.map(([k,l,v,c],i)=>'<button class="metric" data-action="'+['findings','main','main','reviews'][i]+'">'+symbol(k,c)+'<span><small>'+l+'</small><b>'+(i===3?count():i===0&&sample?1:v)+'</b></span></button>').join('')+'</div>'+
+ '<div class="grid">'+card('Recent activity',rows(pending?[example,...historyRows.slice(0,3)]:historyRows),btn('Live shift','activity','link','arrow'))+card('Agent roles',roster(),'<span class="tiny">Omega Supervisor</span>')+'</div>';
+}
+const empty=(title,text)=>'<div class="card empty">'+symbol('check','#60e5bb')+'<h2>'+title+'</h2><p>'+text+'</p></div>';
+const issueRow=['issue','Prefer Number.parseInt over parseInt','S7773 · order-import.ts · line 4','Fixed','fix','#60e5bb'];
+const security=['shield','Preflight report path handling','S8707 · preflight-cli.ts · PR #4','Fixed','security','#60e5bb'];
+const slots=['Validating candidate','Waiting for scan','Worker unknown','Disconnected'];
+let phase=0;
+function shiftView(recovery){
+ const frozen=phase>1;
+ const options='<select id="phase" aria-label="Shift state">'+slots.map((s,i)=>'<option '+(phase===i?'selected':'')+'>'+s+'</option>').join('')+'</select>';
+ const step=phase===0?'Guardian is running tests':phase===1?'Waiting for SonarQube':phase===2?'Worker status unknown':'Connection lost';
+ const hint=['Comparing the candidate with the baseline. No further patch attempts remain.','Local checks passed. Next cloud check at 02:16 IST. No agent is running.','Two heartbeats missed. Verify the worker before retrying. The last checkpoint is shown below.','Showing the last saved state from 02:14 IST. Reconnect and reconcile the event log before acting.'][phase];
+ const eventList=[['shield','Guardian received candidate','Attempt 2 · sim-c2','02:14','checkpoint','#60e5bb'],['clock','Checkpoint restored','Existing commit verified','02:13','checkpoint','#b39aff'],['issue','Connection interrupted','Last saved step · PATCH','02:05','checkpoint','#ffcd7c']];
+ const title=recovery?'Recovered after 8 minutes':step;
+ const agentsList=agents.slice(0,4).map(([k,n,sub,c],i)=>'<div class="row agent">'+symbol(k,c)+'<span><strong>'+n+'</strong><small>'+['Located S7773','Approved second attempt','Saved sim-c2',frozen?'Last seen validating':phase===1?'Local tests passed':'Comparing test results'][i]+'</small></span><span class="push">'+(i===3&&phase!==1?pill(frozen?'Unknown':'Running',frozen?'warn':'good running'):pill('Done'))+'</span></div>').join('');
+ const context='<div class="head"><span class="tag preview">Simulated shift · 02:14 IST</span>'+options+'</div>';
+ const details=detail('Task','S7773 · order-import.ts')+detail('Candidate','sim-c2')+detail('Attempt','2 of 2')+detail('Shift window','22:00–05:00 IST')+detail('Shift elapsed','4h 14m');
+ const recoveryDetails=detail('Last checkpoint','02:05 IST · PATCH')+detail('Recovered at','02:13 IST')+detail('Original → recovered','sim-c2 → sim-c2')+detail('Patch retries left','0')+detail('Next action',frozen?'Verify worker':phase===1?'Check cloud scan':'Finish local checks');
+ const left='<section class="card body">'+pill(frozen?slots[phase]:recovery?'Checkpoint restored':phase===1?'Waiting':'In progress',frozen?'warn':'good')+'<h2>'+title+'</h2><p>'+hint+'</p>'+(recovery?recoveryDetails:details)+'<div class="actions">'+btn('Inspect checkpoint','checkpoint','ghost','clock')+btn(recovery?'Live shift':'Recovery',recovery?'live':'recover','link','arrow')+'</div></section>';
+ return context+'<div class="grid">'+left+card(recovery?'Recovery timeline':'Agent handoffs',recovery?rows(eventList):agentsList,'<small>Simulation</small>')+'</div><p class="note">This scenario is a fixed example. The shift clock and agent states do not poll a running worker.</p>';
+}
+function morning(){
+ const duration=detail('Active','3h 12m')+detail('Waiting','3h 20m')+detail('Blocked','20m')+detail('Offline','8m');
+ return '<div class="stack"><div class="grid"><section class="card body">'+pill('Sample report','preview')+'<h2>22:00–05:00 IST</h2><p>One simulated shift · 7 hours</p>'+duration+'</section>'+card('Candidate outcomes',rows([['issue','sim-c1 · Rejected','Regression on first attempt','Retry','failure','#ffcd7c'],['shield','sim-c2 · Unverified','Local checks passed · Scan pending','Wait','checkpoint','#b79aff']]),'<small>Sample</small>')+'</div>'+card('Archived evidence',rows([['file','Main quality report','SonarQube Cloud · d84eed7','Passed','main','#60e5bb'],['branch','PR #4 • Implementation','Omega Supervisor · 31c3d4c','Merged','merge','#b3a0ff'],['file','PR #3 • Rehearsal','Guardian · ea28415','Resolved','fix','#78b7ff']]))+'</div>';
+}
+
+function view(){
+ switch(route()){
+ case 1:return shiftView(false);
+ case 5:return shiftView(true);
+ case 2:{
+ const list=[...(sample?[[...example.slice(0,3),decision||'Sample',...example.slice(4)]]:[]),issueRow,security].filter(a=>filter==='All'||(filter==='Fixed')===(a[3]==='Fixed'));
+ return card('Finding history',list.length?rows(list):empty('No open findings','The archived main scan returned zero unresolved issues.'),'<select aria-label="Filter findings" id="filter">'+['All','Open','Fixed'].map(f=>'<option '+(f===filter?'selected':'')+'>'+f+'</option>').join('')+'</select>')}
+ case 3:return '<div class="stack">'+(count()?card('Awaiting review',rows([example])):empty(decision?'Preview decision saved':'No pending reviews',decision?'Your simulated choice was “'+decision+'”. Nothing was sent to GitHub.':'There are no pending requests in this snapshot.'))+
+ '<div class="flex">'+btn(sample?'Reset review simulation':'Try a simulated review','simulate','ghost','review')+'</div></div>';
+ case 4:return morning();
+ default:return overview();
+ }}
+function render(){
+ const shift=[1,5].includes(route()); const reports=route()===4;
+ document.querySelector('nav').innerHTML='<div class="over">Workspace</div>'+nav.map(([k,l],i)=>'<a href="#'+k+'" '+(route()===i?'aria-current="page"':'')+'>'+icon(k,19)+l+(i===3&&count()?'<span class="reviewCount">1</span>':'')+'</a>').join('');
+ $('bar').innerHTML='<button class="mini mobile" data-action="menu" aria-label="Toggle navigation" aria-controls="rail">'+icon('menu')+'</button>'+icon('repo')+'<strong><span class="owner muted">Nitinvaka / </span>nightguard-ai</strong><span class="tiny">'+icon('branch',15)+'main</span>'+pill(shift?'Simulation':reports?'Design preview':sample?'Simulation':'Archived data','preview')+btn(icon('clock'),'about','mini');
+ $('bar').lastElementChild.setAttribute('aria-label','About this preview');
+ $('page').innerHTML='<div class="head"><div><h1 tabindex="-1">'+nav[route()][1]+'</h1><p>'+(shift?'Recovery drill · No remote changes':reports?'Sample timing and archived results':sample?'Review simulation · No remote changes':'22 Dec 2026 · Phase 6 snapshot')+'</p></div>'+((shift||reports)?'':'<select id="scenario" aria-label="Data scenario"><option value="snapshot">Main snapshot</option><option value="sample" '+(sample?'selected':'')+'>Review simulation</option></select>')+'</div>'+view()+'<p class="note">'+(shift||reports?'Read-only design preview · Times in IST':sample?'Demo actions last only until you reset or reload. Main metrics remain historical.':'Read-only preview · Times in IST · Select Review simulation to try the approval flow.')+'</p>';
+ document.title=nav[route()][1]+' · NightGuard AI';
+}
+
+function openPanel(action){
+let title='',html='';
+if(action.startsWith('agent')){
+ const i=Number(action.slice(-1)),[k,name,sub,c]=agents[i];title=name;
+ html=symbol(k,c)+'<h2>'+sub+'</h2><p>'+['Scout reads the gate, issue list and revision. Main had no unresolved issues at d84eed7.','Strategist approved the scoped S7773 fix after checking the file, line and baseline.','Tirion proposed the Number.parseInt replacement. The Supervisor allows two total attempts per task.','Guardian verified the candidate, compared 10 tests and confirmed the PR analysis matched ea28415.','Publisher checked permissions and blocked automatic publication. The rehearsal branch was updated separately with human approval.'][i]+'</p>'+btn(i?'View rehearsal':'View scan report',i?'fix':'main','ghost','arrow');
+}else switch(action){
+case 'checkpoint':title='Simulation · Checkpoint';html=pill('Attempt 2 of 2','preview')+detail('Saved commit','sim-c2')+detail('Recovered commit','sim-c2')+detail('Reconciliation','Same commit found')+detail('Retries left','0')+'<p>Resume validation without asking Tirion for another patch. The morning report keeps the cloud verdict unverified until a matching scan arrives.</p>'+diff;break;
+case 'failure':title='Simulation · Attempt 1';html=pill('Rejected','warn')+'<p>The candidate failed the zero-padded quantity test. Strategist authorized one more attempt. No PR was created.</p>'+detail('Candidate','sim-c1')+detail('Test result','9 of 10 passed');break;
+case 'about':title='About this preview';html='<p>Archived results from the Phase 6 implementation and rehearsal. The review simulation runs in memory. No agents are running here.</p>'+detail('Repository','Nitinvaka/nightguard-ai')+detail('Snapshot','22 Dec 2026 · IST')+detail('Remote writes','Disabled');break;
+case 'main':title='Main scan report';html=pill('Quality gate passed')+detail('Revision','d84eed7')+detail('Analyzed','22 Dec 2026 · 09:35 IST')+detail('Lines of code','3,639')+['Open findings','Bugs','Vulnerabilities','Code smells','Security hotspots'].map(k=>detail(k,'0')).join('')+detail('Duplication','0.0%')+detail('Coverage','Not reported')+'<div class="actions">'+link('Open current SonarQube dashboard','https://sonarcloud.io/dashboard?id=Nitinvaka_nightguard-ai')+'</div>';break;
+case 'merge':title='Omega Supervisor merged';html=pill('Merged')+detail('Pull request','#4')+detail('Head','31c3d4c')+detail('Merge commit','d84eed7')+'<p>113 regression tests passed. The sandbox skipped one Git test. A separate loopback test verified the same safeguard.</p>'+external(4);break;
+case 'security':title='Preflight report input';html=pill('Fixed')+'<h2>Path traversal · S8707</h2><p>The CLI now reads bounded JSON from standard input and rejects filename arguments.</p>'+detail('Fix','31c3d4c')+'<div class="actions">'+external(4)+'</div>';break;
+case 'issue':case 'fix':title='Quantity importer · S7773';html=pill('Fixed in rehearsal')+'<p>examples/maintenance-target/src/order-import.ts · Line 4</p>'+diff+detail('Original','2393543')+detail('Remediation','ea28415')+detail('Guardian','10 of 10 tests passed')+detail('SonarQube','Closed · Fixed')+detail('PR #3','Closed without merge')+'<div class="actions">'+external(3)+'</div>';break;
+case 'review':title='Review simulated change';html=pill('Simulation only','warn')+'<h2>Use Number.parseInt</h2><p>Sample replay of S7773 in order-import.ts, line 4. The change keeps both arguments.</p>'+diff+detail('Target','rehearsal/quantity-import')+detail('Local tests','10 passed')+detail('Cloud validation','Pending publication')+(decision?'<p>Decision recorded in preview only.</p>'+btn('Reset simulation','simulate'):'<p>This decision only updates the preview. No branch, PR or merge will be created.</p><div class="actions">'+btn('Defer','defer')+btn('Simulate approval','approve','primary','check')+'</div>');break;
+default:return;
+}
+$('modal').innerHTML='<header><h2 id="title">'+title+'</h2><button aria-label="Close" class="mini" data-action="close">'+icon('close')+'</button></header><div class="body">'+html+'</div>';
+if(!$('modal').open)$('modal').showModal();
+}
+function reset(on){sample=on;decision='';filter='All';render()}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-action]')?.dataset.action;
+ if(e.target.closest('nav a'))document.body.classList.remove('menu');
+ if(!a)return;
+ if(a==='menu'){document.body.classList.toggle('menu');if(document.body.classList.contains('menu'))document.querySelector('nav a').focus();return}
+ if(a==='close'){$('modal').close();return}
+ if(['approve','defer','simulate'].includes(a)){
+ $('modal').close();if(a==='simulate')reset(true);else{decision=a==='approve'?'Approved':'Deferred';render()}
+ location.hash='review';return}
+ const routes={recover:'clock',live:'pulse',reviews:'review',activity:'pulse',findings:'issue'};
+ if(routes[a]){if(a==='findings')filter='Open';location.hash=routes[a];return}
+ openPanel(a);
+});
+document.addEventListener('change',e=>{
+ if(e.target.id==='phase'){phase=e.target.selectedIndex;render();$('phase').focus()}
+ if(e.target.id==='scenario')reset(e.target.value==='sample');
+ if(e.target.id==='filter'){filter=e.target.value;render();$('filter').focus()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('menu')});
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0);document.querySelector('h1').focus({preventScroll:true})});
+render();
+</script></body></html>
