@@ -56,3 +56,4 @@ export const GithubPull = z.object({
   head:z.object({ref:z.string(),sha:z.string(),repo:z.object({full_name:z.string()})}),
   base:z.object({ref:z.literal('main'),sha:z.string()})
 });
+export { dashboardSchemas, type DashboardView, type DashboardResponse } from './dashboard.js';

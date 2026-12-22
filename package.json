@@ -11,7 +11,7 @@
   },
   "scripts": {
     "build": "tsc -b && npm run build -w @nightguard/dashboard",
-    "test": "tsc -b && node --test packages/storage/dist/*.test.js apps/worker/dist/*.test.js examples/maintenance-target/dist/tests/*.test.js",
+    "test": "tsc -b && node --test apps/dashboard/dashboard.test.mjs apps/api/dist/*.test.js packages/storage/dist/*.test.js apps/worker/dist/*.test.js examples/maintenance-target/dist/tests/*.test.js",
     "target": "tsc -b examples/maintenance-target && node examples/maintenance-target/dist/demo.js",
     "test:target": "tsc -b examples/maintenance-target && node --test examples/maintenance-target/dist/tests/*.test.js",
     "check": "npm run build && npm test",
@@ -23,7 +23,9 @@
     "publisher:auth": "tsc -b && node apps/worker/dist/auth-cli.js",
     "publisher:preflight": "tsc -b && node apps/worker/dist/preflight-cli.js",
     "supervisor:local": "tsc -b && node apps/worker/dist/local-cli.js",
-    "api": "node apps/api/dist/index.js",
+    "test:api": "tsc -b apps/api && node --test apps/api/dist/*.test.js",
+    "api": "tsc -b apps/api && node apps/api/dist/index.js",
+    "dashboard:live": "tsc -b apps/api && node apps/dashboard/live.mjs",
     "dashboard": "npm run dev -w @nightguard/dashboard",
     "remediate": "tsc -b && node apps/worker/dist/remediate-cli.js",
     "guardian": "tsc -b && node apps/worker/dist/guardian-cli.js"
