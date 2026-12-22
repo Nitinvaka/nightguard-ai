@@ -173,8 +173,15 @@ disabled. There is no force push, automatic merge or live GitHub write in this a
 ### Read-only GitHub publication preflight
 
 Run `npm run publisher:preflight` to check the live repository and main revision.
-Use `npm run --silent publisher:preflight -- path/to/report.json` to inspect a
-local Supervisor JSON report as well. The command reads the candidate ref and
+To inspect a saved report, pipe up to 1 MiB of UTF-8 JSON into standard input.
+The CLI rejects filename arguments. In PowerShell, use
+
+```powershell
+Get-Content -LiteralPath .\report.json -Raw -Encoding UTF8 | npm.cmd run --silent publisher:preflight -- --stdin
+```
+
+In Bash, use `npm run --silent publisher:preflight -- --stdin < report.json`.
+The command reads the candidate ref and
 PR history across all states, including merged PRs. It never creates a branch or PR.
 
 Public reads work anonymously. An optional `GITHUB_TOKEN` in the process environment
